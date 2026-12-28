@@ -1,5 +1,5 @@
 import { RotateCcw, SlidersHorizontal, X } from 'lucide-react';
-import { CATEGORIES, JOB_TYPES } from '../data/siteData.js';
+import { CATEGORIES, JOB_TYPES, UN_SDGS } from '../data/siteData.js';
 
 function FilterGroup({ title, options, selectedValue, onSelect, allLabel = 'All' }) {
   return (
@@ -64,12 +64,15 @@ export default function JobFilterSidebar({
   selectedCause,
   selectedCity,
   selectedJobType,
+  selectedSdg = 'All',
   availableCauses = [],
   availableCities = [],
   availableJobTypes = [],
+  availableSdgs = [],
   onCauseChange,
   onCityChange,
   onJobTypeChange,
+  onSdgChange,
   onResetFilters,
   onCloseMobile,
 }) {
@@ -79,9 +82,13 @@ export default function JobFilterSidebar({
       : CATEGORIES.filter((c) => c.id !== 'All');
   const jobTypeOptions =
     availableJobTypes.length > 0 ? availableJobTypes : JOB_TYPES;
+  const sdgOptions = availableSdgs.length > 0 ? availableSdgs : UN_SDGS;
 
   const hasActiveFilter =
-    selectedCause !== 'All' || selectedCity !== 'All' || selectedJobType !== 'All';
+    selectedCause !== 'All' ||
+    selectedCity !== 'All' ||
+    selectedJobType !== 'All' ||
+    selectedSdg !== 'All';
 
   return (
     <div className="rounded-2xl border border-sand-200 bg-white p-5 shadow-sm">
@@ -141,6 +148,30 @@ export default function JobFilterSidebar({
           selectedValue={selectedJobType}
           onSelect={onJobTypeChange}
         />
+
+        {onSdgChange && (
+          <div>
+            <label
+              htmlFor="job-sdg-select"
+              className="block text-xs font-bold uppercase tracking-wider text-slate-500"
+            >
+              UN SDG Alignment
+            </label>
+            <select
+              id="job-sdg-select"
+              value={selectedSdg}
+              onChange={(e) => onSdgChange(e.target.value)}
+              className="mt-2.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-sm font-medium text-slate-700 focus:border-brand-500 focus:outline-none"
+            >
+              <option value="All">All UN SDGs</option>
+              {sdgOptions.map((sdg) => (
+                <option key={sdg} value={sdg}>
+                  {sdg}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
     </div>
   );

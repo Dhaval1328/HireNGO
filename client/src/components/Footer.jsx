@@ -13,17 +13,17 @@ import {
 } from 'lucide-react';
 
 const SITEMAP = {
-  Platform: [
-    { label: 'Home', to: '/' },
+  Programs: [
     { label: 'Job Directory', to: '/jobs' },
-    { label: 'Partner NGOs', to: '/#partners' },
-    { label: 'Impact Metrics', to: '/#impact' },
+    { label: 'Internships', to: '/internships' },
+    { label: 'Fellowships', to: '/fellowships' },
+    { label: 'NGO Directory', to: '/ngos' },
   ],
   Organization: [
     { label: 'About Us', to: '/about' },
-    { label: 'Our Mission', to: '/about#mission' },
-    { label: 'Core Values', to: '/about#values' },
     { label: 'Advisory Board', to: '/about#advisory-board' },
+    { label: 'FAQs', to: '/faqs' },
+    { label: 'Contact Us', to: '/contact' },
   ],
   Compliance: [
     { label: 'Terms of Service', to: '/terms' },

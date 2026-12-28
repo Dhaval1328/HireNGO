@@ -73,6 +73,33 @@ export const JOB_TYPES = [
   'Internship',
 ];
 
+export const UN_SDGS = [
+  'SDG 1: No Poverty',
+  'SDG 3: Good Health and Well-Being',
+  'SDG 4: Quality Education',
+  'SDG 5: Gender Equality',
+  'SDG 6: Clean Water and Sanitation',
+  'SDG 8: Decent Work and Economic Growth',
+  'SDG 10: Reduced Inequalities',
+  'SDG 13: Climate Action',
+  'SDG 15: Life on Land',
+  'SDG 16: Peace, Justice and Strong Institutions',
+  'SDG 17: Partnerships for the Goals',
+];
+
+export const DURATION_CATEGORIES = ['1-3 Months', '3-6 Months', '6+ Months'];
+
+export const WORK_MODES = ['Remote', 'Hybrid', 'On-site'];
+
+export const CONTACT_TOPICS = [
+  'General Inquiry',
+  'NGO Partnership',
+  'Job / Internship Support',
+  'Fellowship Inquiry',
+  'Press & Media',
+  'Safety & Compliance',
+];
+
 export const CORE_VALUES = [
   {
     title: 'Verified Transparency',

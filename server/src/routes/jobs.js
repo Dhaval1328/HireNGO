@@ -2,54 +2,39 @@ import express from 'express';
 import mongoose from 'mongoose';
 import { Job } from '../models/Job.js';
 import { Application } from '../models/Application.js';
+import {
+  CAUSES,
+  UN_SDGS,
+  requireDb,
+  escapeRegex,
+  parseListParam,
+  buildSdgFilter,
+  buildCityFilter,
+  paginateQuery,
+} from '../utils/apiHelpers.js';
 
 const router = express.Router();
 
-const CAUSES = [
-  'Climate & Environment',
-  'Education',
-  'Healthcare',
-  'Human Rights',
-  'Disaster Relief',
-  'Tech for Good',
-];
-
 const JOB_TYPES = ['Full-time', 'Part-time', 'Volunteer', 'Fellowship', 'Internship'];
-
-function isDbConnected() {
-  return mongoose.connection.readyState === 1;
-}
-
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function parseListParam(raw) {
-  if (!raw) return [];
-  return String(raw)
-    .split(',')
-    .map((item) => item.trim())
-    .filter((item) => item && item !== 'All');
-}
 
 /**
  * GET /api/jobs
- * List, filter (q, cause, city, jobType), sort, and paginate active jobs.
+ * List, filter (q, cause, city, jobType, sdg), sort, and paginate active jobs.
  */
 router.get('/', async (req, res, next) => {
   try {
-    if (!isDbConnected()) {
-      return res.status(503).json({
-        message: 'Database is not connected. Configure MONGODB_URI in server/.env.',
-      });
-    }
+    if (!requireDb(res)) return undefined;
 
-    const { q = '', cause = '', city = '', jobType = '', sort = 'newest' } = req.query;
-    const page = Math.max(1, Number.parseInt(String(req.query.page || '1'), 10) || 1);
-    const limit = Math.min(
-      50,
-      Math.max(1, Number.parseInt(String(req.query.limit || '6'), 10) || 6)
-    );
+    const {
+      q = '',
+      cause = '',
+      city = '',
+      jobType = '',
+      sdg = '',
+      sort = 'newest',
+      page = '1',
+      limit = '6',
+    } = req.query;
 
     const filter = { isActive: true };
 
@@ -60,14 +45,8 @@ router.get('/', async (req, res, next) => {
       filter.cause = { $in: causes };
     }
 
-    const cities = parseListParam(city);
-    if (cities.length === 1) {
-      filter.city = new RegExp(`^${escapeRegex(cities[0])}$`, 'i');
-    } else if (cities.length > 1) {
-      filter.city = {
-        $in: cities.map((c) => new RegExp(`^${escapeRegex(c)}$`, 'i')),
-      };
-    }
+    const cityFilter = buildCityFilter(city);
+    if (cityFilter) filter.city = cityFilter;
 
     const jobTypes = parseListParam(jobType);
     if (jobTypes.length === 1) {
@@ -75,6 +54,9 @@ router.get('/', async (req, res, next) => {
     } else if (jobTypes.length > 1) {
       filter.jobType = { $in: jobTypes };
     }
+
+    const sdgFilter = buildSdgFilter(sdg);
+    if (sdgFilter) filter.sdgs = sdgFilter;
 
     const trimmedQuery = String(q).trim();
     if (trimmedQuery) {
@@ -85,6 +67,7 @@ router.get('/', async (req, res, next) => {
         { city: regex },
         { location: regex },
         { cause: regex },
+        { sdgs: regex },
         { summary: regex },
         { description: regex },
       ];
@@ -97,39 +80,26 @@ router.get('/', async (req, res, next) => {
     };
     const sortOrder = sortMap[String(sort)] || sortMap.newest;
 
-    const [total, distinctCities] = await Promise.all([
-      Job.countDocuments(filter),
+    const [{ items: jobs, pagination }, distinctCities, distinctSdgs] = await Promise.all([
+      paginateQuery({ Model: Job, filter, sort: sortOrder, page, limit }),
       Job.distinct('city', { isActive: true }),
+      Job.distinct('sdgs', { isActive: true }),
     ]);
 
-    const totalPages = Math.max(1, Math.ceil(total / limit));
-    const safePage = Math.min(page, totalPages);
-    const skip = (safePage - 1) * limit;
-
-    const jobs = await Job.find(filter)
-      .sort(sortOrder)
-      .skip(skip)
-      .limit(limit)
-      .lean();
-
-    const sortedCities = distinctCities
-      .filter(Boolean)
-      .sort((a, b) => a.localeCompare(b));
+    const sortedCities = distinctCities.filter(Boolean).sort((a, b) => a.localeCompare(b));
+    const availableSdgs =
+      distinctSdgs.filter(Boolean).length > 0
+        ? distinctSdgs.filter(Boolean).sort((a, b) => a.localeCompare(b))
+        : UN_SDGS;
 
     return res.json({
       jobs,
-      pagination: {
-        page: safePage,
-        limit,
-        total,
-        totalPages,
-        hasPrev: safePage > 1,
-        hasNext: safePage < totalPages,
-      },
+      pagination,
       filters: {
         causes: CAUSES,
         cities: sortedCities,
         jobTypes: JOB_TYPES,
+        sdgs: availableSdgs,
       },
     });
   } catch (error) {
@@ -143,11 +113,7 @@ router.get('/', async (req, res, next) => {
  */
 router.get('/:id', async (req, res, next) => {
   try {
-    if (!isDbConnected()) {
-      return res.status(503).json({
-        message: 'Database is not connected. Configure MONGODB_URI in server/.env.',
-      });
-    }
+    if (!requireDb(res)) return undefined;
 
     const { id } = req.params;
     if (!mongoose.isValidObjectId(id)) {
@@ -171,11 +137,7 @@ router.get('/:id', async (req, res, next) => {
  */
 router.post('/', async (req, res, next) => {
   try {
-    if (!isDbConnected()) {
-      return res.status(503).json({
-        message: 'Database is not connected. Configure MONGODB_URI in server/.env.',
-      });
-    }
+    if (!requireDb(res)) return undefined;
 
     const created = await Job.create(req.body);
     return res.status(201).json({ job: created });
@@ -193,11 +155,7 @@ router.post('/', async (req, res, next) => {
  */
 router.post('/:id/apply', async (req, res, next) => {
   try {
-    if (!isDbConnected()) {
-      return res.status(503).json({
-        message: 'Database is not connected. Configure MONGODB_URI in server/.env.',
-      });
-    }
+    if (!requireDb(res)) return undefined;
 
     const { id } = req.params;
     if (!mongoose.isValidObjectId(id)) {

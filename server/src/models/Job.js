@@ -64,6 +64,10 @@ const jobSchema = new mongoose.Schema(
         'Tech for Good',
       ],
     },
+    sdgs: {
+      type: [String],
+      default: [],
+    },
     city: {
       type: String,
       required: true,

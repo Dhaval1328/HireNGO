@@ -1,9 +1,14 @@
+import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import { PARTNER_NGOS } from '../data/siteData.js';
 
 function PartnerLogoCard({ partner }) {
+  const slug = partner.name.toLowerCase().replace(/\s+/g, '-');
   return (
-    <div className="mx-3 flex w-64 shrink-0 items-center gap-3.5 rounded-2xl border border-sand-200 bg-white px-4 py-3.5 shadow-sm transition-colors hover:border-brand-300">
+    <Link
+      to={`/ngos/${slug}`}
+      className="mx-3 flex w-64 shrink-0 items-center gap-3.5 rounded-2xl border border-sand-200 bg-white px-4 py-3.5 shadow-sm transition-colors hover:border-brand-300"
+    >
       <div
         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold tracking-tight ${partner.accent}`}
       >
@@ -16,7 +21,7 @@ function PartnerLogoCard({ partner }) {
         </div>
         <p className="truncate text-xs font-medium text-slate-500">{partner.focus}</p>
       </div>
-    </div>
+    </Link>
   );
 }
 

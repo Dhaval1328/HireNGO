@@ -5,8 +5,12 @@ import { HeartHandshake, Menu, X, ArrowUpRight } from 'lucide-react';
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'Jobs', to: '/jobs' },
-  { label: 'Impact', to: '/#impact' },
-  { label: 'About Us', to: '/about' },
+  { label: 'Internships', to: '/internships' },
+  { label: 'Fellowships', to: '/fellowships' },
+  { label: 'NGOs', to: '/ngos' },
+  { label: 'About', to: '/about' },
+  { label: 'FAQs', to: '/faqs' },
+  { label: 'Contact', to: '/contact' },
 ];
 
 export default function Navbar() {
@@ -19,11 +23,8 @@ export default function Navbar() {
     if (to === '/') {
       return location.pathname === '/' && !location.hash;
     }
-    if (to === '/jobs') {
-      return location.pathname.startsWith('/jobs');
-    }
-    if (to.startsWith('/#')) {
-      return location.pathname === '/' && location.hash === to.slice(1);
+    if (to === '/jobs' || to === '/ngos') {
+      return location.pathname.startsWith(to);
     }
     return location.pathname === to;
   };
@@ -52,14 +53,14 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary Navigation">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary Navigation">
           {NAV_LINKS.map((item) => {
             const active = isNavItemActive(item.to);
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+                className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
                   active
                     ? 'bg-brand-50 text-brand-800'
                     : 'text-slate-600 hover:bg-sand-100 hover:text-slate-900'
@@ -72,13 +73,7 @@ export default function Navbar() {
         </nav>
 
         {/* Desktop CTA */}
-        <div className="hidden items-center gap-3 md:flex">
-          <Link
-            to="/about"
-            className="text-sm font-semibold text-slate-600 transition-colors hover:text-brand-700"
-          >
-            Our Mission
-          </Link>
+        <div className="hidden items-center gap-3 lg:flex">
           <Link
             to="/jobs"
             className="inline-flex items-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
@@ -88,11 +83,11 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* Mobile Hamburger Toggle */}
+        {/* Mobile/Tablet Hamburger Toggle */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center rounded-xl border border-sand-200 p-2 text-slate-700 transition-colors hover:bg-sand-100 md:hidden"
+          className="inline-flex items-center justify-center rounded-xl border border-sand-200 p-2 text-slate-700 transition-colors hover:bg-sand-100 lg:hidden"
           aria-expanded={mobileOpen}
           aria-controls="mobile-menu"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -101,11 +96,11 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* Mobile Dropdown Menu */}
+      {/* Mobile/Tablet Dropdown Menu */}
       {mobileOpen && (
         <div
           id="mobile-menu"
-          className="border-t border-sand-200 bg-white px-4 pb-5 pt-3 shadow-lg md:hidden"
+          className="border-t border-sand-200 bg-white px-4 pb-5 pt-3 shadow-lg lg:hidden"
         >
           <nav className="flex flex-col gap-1" aria-label="Mobile Navigation">
             {NAV_LINKS.map((item) => {

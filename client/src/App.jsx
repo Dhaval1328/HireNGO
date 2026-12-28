@@ -5,6 +5,12 @@ import ScrollToTop from './components/ScrollToTop.jsx';
 import HomePage from './pages/HomePage.jsx';
 import JobsPage from './pages/JobsPage.jsx';
 import JobDetailsPage from './pages/JobDetailsPage.jsx';
+import InternshipsPage from './pages/InternshipsPage.jsx';
+import FellowshipsPage from './pages/FellowshipsPage.jsx';
+import NgoDirectoryPage from './pages/NgoDirectoryPage.jsx';
+import NgoProfilePage from './pages/NgoProfilePage.jsx';
+import ContactPage from './pages/ContactPage.jsx';
+import FaqPage from './pages/FaqPage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import TermsPage from './pages/TermsPage.jsx';
 import PrivacyPage from './pages/PrivacyPage.jsx';
@@ -39,6 +45,12 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/jobs" element={<JobsPage />} />
           <Route path="/jobs/:id" element={<JobDetailsPage />} />
+          <Route path="/internships" element={<InternshipsPage />} />
+          <Route path="/fellowships" element={<FellowshipsPage />} />
+          <Route path="/ngos" element={<NgoDirectoryPage />} />
+          <Route path="/ngos/:idOrSlug" element={<NgoProfilePage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/faqs" element={<FaqPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />

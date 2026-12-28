@@ -22,6 +22,7 @@ export default function JobsPage() {
   const causeParam = searchParams.get('cause') || 'All';
   const cityParam = searchParams.get('city') || 'All';
   const jobTypeParam = searchParams.get('jobType') || 'All';
+  const sdgParam = searchParams.get('sdg') || 'All';
   const sortParam = searchParams.get('sort') || 'newest';
   const pageParam = Math.max(
     1,
@@ -42,6 +43,7 @@ export default function JobsPage() {
     causes: [],
     cities: [],
     jobTypes: [],
+    sdgs: [],
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -80,6 +82,7 @@ export default function JobsPage() {
     if (causeParam !== 'All') apiParams.set('cause', causeParam);
     if (cityParam !== 'All') apiParams.set('city', cityParam);
     if (jobTypeParam !== 'All') apiParams.set('jobType', jobTypeParam);
+    if (sdgParam !== 'All') apiParams.set('sdg', sdgParam);
     if (sortParam) apiParams.set('sort', sortParam);
     apiParams.set('page', String(pageParam));
     apiParams.set('limit', String(PAGE_SIZE));
@@ -110,7 +113,7 @@ export default function JobsPage() {
       });
 
     return () => controller.abort();
-  }, [qParam, causeParam, cityParam, jobTypeParam, sortParam, pageParam, reloadTick]);
+  }, [qParam, causeParam, cityParam, jobTypeParam, sdgParam, sortParam, pageParam, reloadTick]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -131,6 +134,7 @@ export default function JobsPage() {
     causeParam !== 'All',
     cityParam !== 'All',
     jobTypeParam !== 'All',
+    sdgParam !== 'All',
     qParam.trim() !== '',
   ].filter(Boolean).length;
 
@@ -274,6 +278,16 @@ export default function JobsPage() {
                   <X className="h-3 w-3" />
                 </button>
               )}
+              {sdgParam !== 'All' && (
+                <button
+                  type="button"
+                  onClick={() => updateParams({ sdg: 'All' })}
+                  className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800 hover:bg-brand-100"
+                >
+                  {sdgParam}
+                  <X className="h-3 w-3" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleResetAll}
@@ -298,9 +312,11 @@ export default function JobsPage() {
                 selectedCause={causeParam}
                 selectedCity={cityParam}
                 selectedJobType={jobTypeParam}
+                selectedSdg={sdgParam}
                 availableCauses={filterOptions.causes}
                 availableCities={filterOptions.cities}
                 availableJobTypes={filterOptions.jobTypes}
+                availableSdgs={filterOptions.sdgs}
                 onCauseChange={(cause) => {
                   updateParams({ cause });
                   setMobileFiltersOpen(false);
@@ -311,6 +327,10 @@ export default function JobsPage() {
                 }}
                 onJobTypeChange={(jobType) => {
                   updateParams({ jobType });
+                  setMobileFiltersOpen(false);
+                }}
+                onSdgChange={(sdg) => {
+                  updateParams({ sdg });
                   setMobileFiltersOpen(false);
                 }}
                 onResetFilters={() => {

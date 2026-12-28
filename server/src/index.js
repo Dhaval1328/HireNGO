@@ -4,6 +4,11 @@ import cors from "cors";
 import { connectDB } from "./config/db.js";
 import apiRoutes from "./routes/api.js";
 import jobRoutes from "./routes/jobs.js";
+import internshipRoutes from "./routes/internships.js";
+import fellowshipRoutes from "./routes/fellowships.js";
+import ngoRoutes from "./routes/ngos.js";
+import faqRoutes from "./routes/faqs.js";
+import contactRoutes from "./routes/contact.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -25,8 +30,11 @@ app.get("/", (_req, res) => {
       "/api/health",
       "/api/metrics",
       "/api/jobs",
-      "/api/jobs/:id",
-      "/api/jobs/:id/apply",
+      "/api/internships",
+      "/api/fellowships",
+      "/api/ngos",
+      "/api/faqs",
+      "/api/contact",
       "/api/opportunities",
       "/api/newsletter",
     ],
@@ -34,6 +42,11 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api/jobs", jobRoutes);
+app.use("/api/internships", internshipRoutes);
+app.use("/api/fellowships", fellowshipRoutes);
+app.use("/api/ngos", ngoRoutes);
+app.use("/api/faqs", faqRoutes);
+app.use("/api/contact", contactRoutes);
 app.use("/api", apiRoutes);
 
 // Global error handler...
