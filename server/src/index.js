@@ -64,7 +64,4 @@ async function startServer() {
     console.log(`HireNGO API listening on http://localhost:${PORT}`);
   });
 }
-
-
-
 startServer();
