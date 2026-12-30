@@ -5,7 +5,7 @@ import { connectDB } from "./config/db.js";
 import apiRoutes from "./routes/api.js";
 import jobRoutes from "./routes/jobs.js";
 import internshipRoutes from "./routes/internships.js";
-import fellowshipRoutes from "./routes/fellowships.js";
+import fellowshipRoutes from "./routes/fellowships.js";0
 import ngoRoutes from "./routes/ngos.js";
 import faqRoutes from "./routes/faqs.js";
 import contactRoutes from "./routes/contact.js";
